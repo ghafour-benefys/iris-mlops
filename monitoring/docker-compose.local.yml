@@ -1,0 +1,10 @@
+# Usage : docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
+services:
+
+  prometheus:
+
+    volumes:
+      - ./prometheus.local.yml:/etc/prometheus/prometheus.yml:ro
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

@@ -1,0 +1,93 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: iris-mlops
+    folder: Iris MLOps
+    interval: 30s
+    rules:
+      - uid: iris-target-down
+        title: Cible indisponible
+        condition: C
+        for: 1m
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: Prometheus ne parvient plus à collecter les métriques de l'API.
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: |
+                up{job=~"iris-api-.*"}
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: lt, params: [1]}
+
+      - uid: iris-latency-high
+        title: Latence élevée
+        condition: C
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: Le P95 de /predict dépasse 500 ms.
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: |
+                histogram_quantile(
+                  0.95,
+                  sum by (le) (
+                    rate(http_request_duration_seconds_bucket{job=~"iris-api-.*", handler="/predict"}[5m])
+                  )
+                )
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [0.5]}
+
+      - uid: iris-errors-high
+        title: Erreurs serveur
+        condition: C
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: Plus de 5 % des réponses de /predict sont des erreurs 5xx.
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: |
+                100 *
+                (sum(rate(http_requests_total{job=~"iris-api-.*", handler="/predict", status=~"5.."}[5m])) or vector(0))
+                /
+                sum(rate(http_requests_total{job=~"iris-api-.*", handler="/predict"}[5m]))
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: {type: gt, params: [5]}
