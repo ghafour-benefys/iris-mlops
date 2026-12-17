@@ -59,7 +59,7 @@ Dans `Settings > Secrets and variables > Actions` :
 | Variable | `AZURE_WEBAPP_NAME` | Nom de l'App Service |
 | Variable | `AZURE_WEBAPP_URL` | URL HTTPS, sans `/` final |
 
-Avec SonarQube Cloud, ajouter `sonar.organization=<organisation>` dans `sonar-project.properties`, y reporter la clé de projet générée et désactiver l'analyse automatique du projet.
+Le projet est analysé par SonarQube Cloud : la clé du projet et l'organisation sont dans `sonar-project.properties`. L'analyse automatique doit être désactivée dans SonarQube Cloud, car elle est incompatible avec l'analyse lancée par le pipeline.
 
 ## Configuration d'Azure
 

@@ -8,11 +8,11 @@
 | 5. Performances JMeter | Réalisé et vérifié |
 | 6. Azure | **À compléter** : ressource non créée |
 | 7. Workflow GitHub Actions | Écrit et contrôlé avec actionlint |
-| 8. Exécution sur GitHub | **À compléter** |
+| 8. Exécution sur GitHub | Pipeline actif, **déploiement à compléter** |
 | 9 et 10. Prometheus et Grafana | Vérifié sur l'API locale, **à refaire sur Azure** |
 | 11. Expérimentations | Vérifié localement, sauf celles qui dépendent d'Azure |
 
-Les étapes des cinq premiers jobs ont été exécutées localement le 17/12/2026 : Python 3.11 sous Docker, SonarQube Community 26.12, JMeter 5.6.3. Aucun job n'a encore tourné sur GitHub.
+Les étapes des cinq premiers jobs ont été exécutées localement le 17/12/2026 : Python 3.11 sous Docker, SonarQube Community 26.12, JMeter 5.6.3. Le pipeline tourne aussi sur GitHub (section 6).
 
 ## 2. Entraînement (partie 2)
 
@@ -70,7 +70,11 @@ Ces temps sont mesurés en local. Ils ne préjugent pas de ceux du plan gratuit 
 - **Dépendances** : `sonarqube` attend `quality` et `tests`, puis `training`, `performance` et `deploy` s'enchaînent.
 - **Artefacts** : `test-reports`, `trained-model`, `mlflow-reports`, `performance-reports` et `application`. Le modèle déployé est donc celui qui a passé les tests de charge.
 
-À compléter après le premier push : capture de l'onglet Actions, logs et URL de l'application.
+### Première exécution sur GitHub
+
+[Exécution n° 1](https://github.com/ghafour-benefys/iris-mlops/actions/runs/50063297756) : `quality` et `tests` réussissent, `sonarqube` échoue car `SONAR_TOKEN` n'était pas encore configuré. `training`, `performance` et `deploy` ont été ignorés : un échec bloque bien le déploiement.
+
+À compléter : capture de l'onglet Actions et URL de l'application Azure.
 
 ## 7. Monitoring (parties 9 et 10)
 
@@ -114,6 +118,8 @@ Grafana affiche un P95 d'environ 95 ms alors que la moyenne est d'environ 3 ms. 
 ## 9. Écarts par rapport à l'énoncé
 
 - `skops_trusted_types` dans `app/train.py` (section 2).
+- `sonarqube-scan-action` en `v6` au lieu de `v5` : GitHub signale une faille de sécurité dans la `v5`.
+- `sonar.organization` et clé de projet propres à SonarQube Cloud.
 - Source de données, tableau de bord et alertes Grafana décrits dans des fichiers au lieu d'être créés à la main : la configuration est versionnée et reproductible.
 - `docker-compose.local.yml` et `prometheus.local.yml` : surveillance de l'API sans Azure.
 - Taux d'erreur : ajout de `or vector(0)` pour afficher 0 % quand aucune erreur 5xx n'existe encore.
